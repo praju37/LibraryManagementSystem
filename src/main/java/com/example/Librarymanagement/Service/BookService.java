@@ -1,0 +1,49 @@
+package com.example.Librarymanagement.Service;
+
+import com.example.Librarymanagement.DTO.BookDTO;
+import com.example.Librarymanagement.Entity.Book;
+import com.example.Librarymanagement.Repository.BookRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class BookService {
+    @Autowired
+    private BookRepository bookRepository;
+    public List<Book> getAllBooks() {
+        return bookRepository.findAll();
+    }
+
+    public Book getBook(Long id) {
+        Book book =bookRepository.findById(id).orElseThrow(()->new RuntimeException("Book not found"));
+        return book;
+    }
+
+    public Book addBook(BookDTO bookDTO) {
+       Book book =new Book();
+       book.setTitle(bookDTO.getTitle());
+       book.setAuthor(bookDTO.getAuthor());
+       book.setIsbn(bookDTO.getIsbn());
+       book.setIsAvailable(bookDTO.getIsAvailable());
+       book.setQuantity(bookDTO.getQuantity());
+
+       //saving to the book repository
+       return bookRepository.save(book);
+
+    }
+
+    public Book updateBook(Long id, BookDTO bookDTO) {
+        Book oldBook=bookRepository.findById(id).orElseThrow(()->new RuntimeException("Book not found"));
+        oldBook.setTitle(bookDTO.getTitle());
+        oldBook.setAuthor(bookDTO.getAuthor());
+        oldBook.setIsbn(bookDTO.getIsbn());
+        oldBook.setQuantity(bookDTO.getQuantity());
+        return bookRepository.save(oldBook);
+    }
+
+    public void deleteBookById(Long id) {
+        bookRepository.deleteById(id);
+    }
+}
